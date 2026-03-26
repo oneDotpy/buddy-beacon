@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Request {{ buddy.full_name }} — Buddy Beacon{% endblock %}
+
+{% block content %}
+<div style="position:relative;">
+
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="top-bar">
+      <a href="{% url 'buddies:search_results' %}" class="back-btn back-btn-yellow">&#8249;</a>
+      <a href="{% url 'emergency:home' %}" class="emergency-btn">🔔</a>
+    </div>
+  </div>
+
+  <div class="bottom-card">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:20px;">
+      <div>
+        <h2 class="buddy-name" style="font-size:22px;">
+          {{ buddy.full_name }}
+          <span style="font-size:16px;color:var(--text-muted);">★{{ buddy.average_rating }}</span>
+        </h2>
+        <p style="font-size:14px;color:var(--text-muted);margin-top:4px;">Wants to be Your Buddy!</p>
+      </div>
+      <div class="buddy-avatar">
+        {% if buddy.profile_picture %}<img src="{{ buddy.profile_picture.url }}" alt="">{% else %}👤{% endif %}
+      </div>
+    </div>
+
+    <ul class="buddy-details" style="margin-bottom:20px;">
+      {% if buddy.program %}<li>{{ buddy.program }}</li>{% endif %}
+      {% if buddy.year_of_study %}<li>{{ buddy.get_year_of_study_display }}</li>{% endif %}
+      {% if buddy.age %}<li>Age {{ buddy.age }}</li>{% endif %}
+    </ul>
+
+    <a href="{% url 'accounts:profile_detail' buddy.pk %}"
+       style="display:inline-block;padding:8px 20px;border-radius:20px;background:var(--input-bg);font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:24px;">
+      View Profile
+    </a>
+
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="destination" value="{{ destination }}">
+      <input type="hidden" name="requested_time" value="{{ requested_time }}">
+      <div style="display:flex;gap:14px;">
+        <button type="submit" name="action" value="request" class="btn btn-yellow" style="flex:1;">Accept</button>
+        <a href="{% url 'buddies:search_results' %}" class="btn btn-yellow" style="flex:1;background:transparent;border:2px solid var(--yellow);color:var(--navy);">Decline</a>
+      </div>
+    </form>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/map.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initMap('map');
+  centerOnUser();
+  // Show buddy nearby
+  addBuddyDots([{lat: 43.6640, lon: -79.3940, name: "{{ buddy.full_name|escapejs }}"}]);
+});
+</script>
+{% endblock %}

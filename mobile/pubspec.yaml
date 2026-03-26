@@ -1,0 +1,43 @@
+name: buddy_beacon
+description: Peer-to-peer campus safety escort app for UofT students.
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.11.1
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+
+  # Map — OpenStreetMap (no API key needed)
+  flutter_map: ^7.0.0
+  latlong2: ^0.9.1
+
+  # Location
+  geolocator: ^13.0.1
+
+  # Networking + WebSocket
+  http: ^1.2.1
+  web_socket_channel: ^3.0.1
+
+  # State management
+  provider: ^6.1.2
+
+  # Secure token storage
+  flutter_secure_storage: ^9.2.2
+
+  # Cached images
+  cached_network_image: ^3.4.1
+
+  # Date formatting
+  intl: ^0.19.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

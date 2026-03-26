@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Find a Buddy — Buddy Beacon{% endblock %}
+
+{% block content %}
+<div style="position:relative;">
+
+  <!-- Map -->
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="top-bar">
+      <a href="{% url 'accounts:profile' %}" class="back-btn back-btn-yellow">👤</a>
+      <a href="{% url 'emergency:home' %}" class="emergency-btn">🔔</a>
+    </div>
+    {% if pending_requests %}
+    <a href="{% url 'buddies:incoming_requests' %}"
+       style="position:absolute;top:14px;left:14px;transform:translateX(54px);z-index:501;">
+      <span class="badge">{{ pending_requests }}</span>
+    </a>
+    {% endif %}
+  </div>
+
+  <!-- Bottom card -->
+  <div class="bottom-card">
+    {% if active_session %}
+    <div style="background:rgba(56,161,105,0.12);border-radius:16px;padding:14px 16px;margin-bottom:16px;display:flex;align-items:center;justify-content:space-between;">
+      <span style="font-size:14px;font-weight:700;color:var(--green);">Active session in progress</span>
+      <a href="{% url 'buddies:session' active_session.pk %}" class="btn btn-sm" style="background:var(--green);color:white;width:auto;">Resume →</a>
+    </div>
+    {% endif %}
+
+    <h2 class="hello-text">Hello, {{ user.first_name }} 👋</h2>
+
+    <form action="{% url 'buddies:search_results' %}" method="get">
+      <div class="input-wrapper">
+        <span class="input-icon">🔍</span>
+        <input type="text" name="destination" class="form-input"
+               placeholder="Where Do You Need a Buddy?"
+               value="{{ request.GET.destination }}">
+      </div>
+
+      <div class="input-wrapper">
+        <span class="input-icon">📅</span>
+        <input type="datetime-local" name="requested_time" class="form-input"
+               value="{{ request.GET.requested_time }}">
+      </div>
+
+      <div style="padding-top:8px;">
+        <button type="submit" class="btn btn-yellow">Search</button>
+      </div>
+    </form>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/map.js' %}"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    initMap('map');
+    centerOnUser();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Buddy Request — Buddy Beacon{% endblock %}
+
+{% block content %}
+{% with br=buddy_request %}
+<div style="position:relative;">
+
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="top-bar">
+      <a href="{% url 'buddies:home' %}" class="back-btn back-btn-yellow">&#8249;</a>
+      <a href="{% url 'emergency:home' %}" class="emergency-btn">🔔</a>
+    </div>
+  </div>
+
+  <div class="bottom-card">
+
+    <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px;">
+      <div>
+        {% if user == br.requester %}
+        <h2 style="font-size:20px;font-weight:900;">
+          {{ br.buddy.full_name }}
+          <span style="font-size:16px;color:var(--text-muted);">★{{ br.buddy.average_rating }}</span>
+        </h2>
+        <p style="font-size:14px;color:var(--text-muted);margin-top:2px;">Wants to be Your Buddy!</p>
+        {% else %}
+        <h2 style="font-size:20px;font-weight:900;">
+          {{ br.requester.full_name }}
+          <span style="font-size:16px;color:var(--text-muted);">★{{ br.requester.average_rating }}</span>
+        </h2>
+        <p style="font-size:14px;color:var(--text-muted);margin-top:2px;">Needs a Buddy!</p>
+        {% endif %}
+      </div>
+      {% with other=br.buddy if user == br.requester else br.requester %}
+      <div class="buddy-avatar">
+        {% if other.profile_picture %}<img src="{{ other.profile_picture.url }}" alt="">{% else %}👤{% endif %}
+      </div>
+      {% endwith %}
+    </div>
+
+    <div style="background:var(--input-bg);border-radius:12px;padding:12px 16px;margin-bottom:16px;">
+      <p style="font-size:13px;font-weight:700;color:var(--text-muted);">📍 Destination</p>
+      <p style="font-size:15px;font-weight:800;color:var(--navy);">{{ br.destination }}</p>
+    </div>
+
+    {% with other=br.buddy if user == br.requester else br.requester %}
+    <ul class="buddy-details" style="margin-bottom:16px;">
+      {% if other.program %}<li>{{ other.program }}</li>{% endif %}
+      {% if other.year_of_study %}<li>{{ other.get_year_of_study_display }}</li>{% endif %}
+      {% if other.age %}<li>Age {{ other.age }}</li>{% endif %}
+    </ul>
+    <a href="{% url 'accounts:profile_detail' other.pk %}"
+       style="display:inline-block;padding:8px 20px;border-radius:20px;background:var(--input-bg);font-size:13px;font-weight:600;color:var(--text-dark);margin-bottom:24px;">
+      View Profile
+    </a>
+    {% endwith %}
+
+    <!-- Status badge -->
+    <div style="margin-bottom:16px;">
+      <span style="padding:6px 16px;border-radius:20px;font-size:13px;font-weight:700;
+        {% if br.status == 'pending' %}background:rgba(245,185,42,0.2);color:#9A6F00;
+        {% elif br.status == 'active' %}background:rgba(56,161,105,0.15);color:var(--green);
+        {% elif br.status == 'declined' %}background:rgba(229,62,62,0.12);color:var(--red);
+        {% else %}background:var(--input-bg);color:var(--text-muted);{% endif %}">
+        {{ br.get_status_display }}
+      </span>
+    </div>
+
+    <!-- Actions -->
+    {% if user == br.buddy and br.status == 'pending' %}
+    <form method="post" action="{% url 'buddies:respond_to_request' br.pk %}">
+      {% csrf_token %}
+      <div style="display:flex;gap:14px;">
+        <button type="submit" name="action" value="accept" class="btn btn-yellow" style="flex:1;">Accept</button>
+        <button type="submit" name="action" value="decline" class="btn" style="flex:1;background:transparent;border:2px solid var(--yellow);color:var(--navy);">Decline</button>
+      </div>
+    </form>
+    {% elif br.status == 'active' and br.buddy_session %}
+    <a href="{% url 'buddies:session' br.buddy_session.pk %}" class="btn btn-yellow">Go to Session →</a>
+    {% endif %}
+
+  </div>
+</div>
+{% endwith %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/map.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  initMap('map');
+  centerOnUser();
+});
+</script>
+{% endblock %}

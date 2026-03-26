@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Sign In — Buddy Beacon{% endblock %}
+{% block content %}
+<div class="auth-page">
+
+  <div class="auth-illustration">
+    <div style="width:100%;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;">
+      <a href="{% url 'accounts:landing' %}" class="back-btn back-btn-yellow">&#8249;</a>
+    </div>
+
+    <div class="illus-circle">👤</div>
+
+    <div class="auth-title">
+      <h2>WELCOME BACK</h2>
+      <p>SIGN IN</p>
+    </div>
+
+    <div class="auth-fields" style="width:100%;">
+      {% if form.non_field_errors %}
+      <ul class="error-list">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <form method="post" id="login-form">
+        {% csrf_token %}
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          {{ form.username }}
+          {% if form.username.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 16px;">{{ form.username.errors.0 }}</div>{% endif %}
+        </div>
+        <div class="input-wrapper" style="position:relative;">
+          <span class="input-icon">🔒</span>
+          {{ form.password }}
+          <span class="input-icon-right" onclick="togglePassword(this)">👁</span>
+          {% if form.password.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 16px;">{{ form.password.errors.0 }}</div>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="auth-bottom">
+    <button form="login-form" type="submit" class="btn btn-yellow">SIGN IN</button>
+    <p class="link-text">Don't have an account? <a href="{% url 'accounts:signup' %}">Create one Now!</a></p>
+  </div>
+
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePassword(el) {
+  const input = el.previousElementSibling;
+  if (!input) return;
+  input.type = input.type === 'password' ? 'text' : 'password';
+  el.textContent = input.type === 'password' ? '👁' : '🙈';
+}
+</script>
+{% endblock %}

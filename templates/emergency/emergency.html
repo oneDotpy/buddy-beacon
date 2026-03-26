@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}EMERGENCY — Buddy Beacon{% endblock %}
+{% block content %}
+
+<div class="emergency-page">
+
+  <a href="{% url 'buddies:home' %}" class="back-btn back-btn-navy" style="align-self:flex-start;">&#8249;</a>
+
+  <div style="display:flex;flex-direction:column;align-items:center;">
+    <h1 class="emergency-title">EMERGENCY</h1>
+    <div class="emergency-bell">🔔</div>
+  </div>
+
+  <div class="emergency-actions">
+    <form method="post" action="{% url 'emergency:trigger' %}" id="emergency-form-myself">
+      {% csrf_token %}
+      <input type="hidden" name="alert_type" value="myself">
+      <input type="hidden" name="lat" id="lat-myself">
+      <input type="hidden" name="lon" id="lon-myself">
+      {% if active_session %}
+      <input type="hidden" name="session_pk" value="{{ active_session.pk }}">
+      {% endif %}
+      <button type="submit" class="btn" style="background:rgba(255,255,255,0.55);color:var(--navy);font-weight:700;">
+        For Myself
+      </button>
+    </form>
+
+    <form method="post" action="{% url 'emergency:trigger' %}" id="emergency-form-buddy">
+      {% csrf_token %}
+      <input type="hidden" name="alert_type" value="buddy">
+      <input type="hidden" name="lat" id="lat-buddy">
+      <input type="hidden" name="lon" id="lon-buddy">
+      {% if active_session %}
+      <input type="hidden" name="session_pk" value="{{ active_session.pk }}">
+      {% endif %}
+      <button type="submit" class="btn" style="background:rgba(255,255,255,0.55);color:var(--navy);font-weight:700;">
+        For my Buddy
+      </button>
+    </form>
+  </div>
+
+  <p class="emergency-note">
+    * This will notify Campus Safety and Emergency Services
+  </p>
+
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+// Grab user's location before submitting
+if (navigator.geolocation) {
+  navigator.geolocation.getCurrentPosition(pos => {
+    const lat = pos.coords.latitude;
+    const lon = pos.coords.longitude;
+    document.getElementById('lat-myself').value = lat;
+    document.getElementById('lon-myself').value = lon;
+    document.getElementById('lat-buddy').value = lat;
+    document.getElementById('lon-buddy').value = lon;
+  });
+}
+</script>
+{% endblock %}

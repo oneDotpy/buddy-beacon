@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Available Buddies — Buddy Beacon{% endblock %}
+
+{% block content %}
+<div style="position:relative;">
+
+  <div class="map-container">
+    <div id="map"></div>
+    <div class="top-bar">
+      <a href="{% url 'buddies:home' %}" class="back-btn back-btn-yellow">&#8249;</a>
+      <a href="{% url 'emergency:home' %}" class="emergency-btn">🔔</a>
+    </div>
+  </div>
+
+  <div class="bottom-card">
+
+    {% if buddies %}
+    <div class="buddy-list">
+      {% for buddy in buddies %}
+      <div class="buddy-card {% if forloop.first %}selected{% endif %}"
+           onclick="selectBuddy({{ buddy.pk }}, this)">
+        <div class="buddy-avatar">
+          {% if buddy.profile_picture %}
+          <img src="{{ buddy.profile_picture.url }}" alt="{{ buddy.full_name }}">
+          {% else %}
+          👤
+          {% endif %}
+        </div>
+        <div class="buddy-info">
+          <div class="buddy-name">{{ buddy.full_name }}</div>
+          <div class="buddy-meta">
+            <span class="star-rating">
+              {% for i in "12345" %}
+                {% if forloop.counter <= buddy.average_rating %}
+                  <span>★</span>
+                {% else %}
+                  <span class="empty">★</span>
+                {% endif %}
+              {% endfor %}
+            </span>
+            <span class="rating-value">{{ buddy.average_rating }}</span>
+            <span>|</span>
+            <a href="{% url 'accounts:profile_detail' buddy.pk %}" class="view-profile-link"
+               onclick="event.stopPropagation()">View Profile</a>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div style="padding-top:20px;">
+      <button id="select-btn" class="btn btn-yellow" onclick="goToSelected()">Select Buddy</button>
+    </div>
+
+    {% else %}
+    <div class="text-center" style="padding:40px 0;">
+      <p style="font-size:40px;margin-bottom:16px;">😕</p>
+      <p style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:8px;">No buddies available right now</p>
+      <p class="text-muted">Try a different time or check back soon.</p>
+      <a href="{% url 'buddies:home' %}" class="btn btn-yellow" style="margin-top:24px;">Go Back</a>
+    </div>
+    {% endif %}
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/map.js' %}"></script>
+<script>
+  let selectedBuddyId = {{ buddies.0.pk|default:"null" }};
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initMap('map');
+    centerOnUser();
+    // Add dummy markers near UofT for each buddy
+    const offsets = [[0.002,0.001],[0.0015,-0.002],[-0.001,0.003],[-0.0025,-0.001]];
+    {% for buddy in buddies %}
+    (function() {
+      const off = offsets[{{ forloop.counter0 }} % offsets.length];
+      const lat = 43.6629 + off[0];
+      const lon = -79.3957 + off[1];
+      addBuddyDots([{lat, lon, name: "{{ buddy.full_name|escapejs }}"}]);
+    })();
+    {% endfor %}
+  });
+
+  function selectBuddy(pk, el) {
+    document.querySelectorAll('.buddy-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedBuddyId = pk;
+  }
+
+  function goToSelected() {
+    if (selectedBuddyId) {
+      window.location.href = `/buddies/request/${selectedBuddyId}/`;
+    }
+  }
+</script>
+{% endblock %}

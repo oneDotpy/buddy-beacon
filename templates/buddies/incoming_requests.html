@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+{% block title %}Incoming Requests — Buddy Beacon{% endblock %}
+{% block content %}
+
+<div style="position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);padding:14px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);z-index:800;display:flex;align-items:center;gap:16px;">
+  <a href="{% url 'buddies:home' %}" class="back-btn back-btn-yellow">&#8249;</a>
+  <span class="page-title" style="margin:0;font-size:18px;">Buddy Requests</span>
+</div>
+
+<div class="page-padded">
+  {% if requests %}
+  {% for req in requests %}
+  <a href="{% url 'buddies:view_request' req.pk %}" class="request-card">
+    <div class="buddy-avatar">
+      {% if req.requester.profile_picture %}
+      <img src="{{ req.requester.profile_picture.url }}" alt="">
+      {% else %}👤{% endif %}
+    </div>
+    <div class="req-info">
+      <div class="req-name">{{ req.requester.full_name }}</div>
+      <div class="req-dest">📍 {{ req.destination }}</div>
+      <div class="req-dest">🕐 {{ req.requested_time|date:"M j, g:i A" }}</div>
+    </div>
+    <span style="font-size:10px;padding:4px 10px;background:rgba(245,185,42,0.2);color:#9A6F00;border-radius:12px;font-weight:700;">NEW</span>
+  </a>
+  {% endfor %}
+  {% else %}
+  <div class="text-center" style="padding:60px 0;">
+    <p style="font-size:40px;margin-bottom:16px;">📭</p>
+    <p style="font-size:18px;font-weight:800;color:var(--navy);margin-bottom:8px;">No incoming requests</p>
+    <p class="text-muted">You'll be notified when someone requests you as their buddy.</p>
+    <a href="{% url 'buddies:home' %}" class="btn btn-yellow" style="margin-top:24px;">Back to Home</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

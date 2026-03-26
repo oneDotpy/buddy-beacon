@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Edit Profile — Buddy Beacon{% endblock %}
+{% block content %}
+
+<div style="position:fixed;top:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;background:var(--white);padding:14px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);z-index:800;display:flex;align-items:center;justify-content:space-between;">
+  <a href="{% url 'accounts:profile' %}" class="back-btn back-btn-yellow">&#8249;</a>
+  <span class="page-title" style="margin:0;font-size:18px;">Edit Profile</span>
+  <div style="width:44px;"></div>
+</div>
+
+<div class="page-padded">
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    {% for field in form %}
+    <div style="margin-bottom:16px;">
+      <label style="display:block;font-size:13px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">
+        {{ field.label }}
+      </label>
+      {% if field.name == 'is_available_as_buddy' %}
+      <label style="display:flex;align-items:center;gap:10px;cursor:pointer;">
+        {{ field }}
+        <span style="font-size:14px;font-weight:600;">Available as a Buddy</span>
+      </label>
+      {% else %}
+      {{ field }}
+      {% endif %}
+      {% if field.errors %}
+      <div style="color:#E53E3E;font-size:12px;margin-top:4px;">{{ field.errors.0 }}</div>
+      {% endif %}
+    </div>
+    {% endfor %}
+
+    <div style="position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;padding:20px 24px 36px;background:var(--navy);border-radius:24px 24px 0 0;">
+      <button type="submit" class="btn btn-yellow">Save Changes</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

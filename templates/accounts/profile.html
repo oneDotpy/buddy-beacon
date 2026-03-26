@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ profile_user.full_name }} — Buddy Beacon{% endblock %}
+{% block content %}
+
+<div style="position:relative;">
+  <!-- Top bar -->
+  <div class="top-bar" style="position:fixed;top:0;background:var(--white);padding:14px 20px;box-shadow:0 2px 8px rgba(0,0,0,0.06);z-index:800;border-bottom:1px solid var(--input-bg);">
+    <a href="javascript:history.back()" class="back-btn back-btn-yellow">&#8249;</a>
+    {% if is_own_profile %}
+    <a href="{% url 'accounts:profile_edit' %}" class="btn btn-sm btn-outline" style="width:auto;">Edit Profile</a>
+    {% endif %}
+  </div>
+</div>
+
+<div class="profile-page">
+
+  <div class="profile-header">
+    <div class="profile-avatar">
+      {% if profile_user.profile_picture %}
+      <img src="{{ profile_user.profile_picture.url }}" alt="{{ profile_user.full_name }}">
+      {% else %}
+      👤
+      {% endif %}
+    </div>
+    <h2 class="profile-name">{{ profile_user.full_name }}</h2>
+    <div class="profile-rating">
+      <span style="color:var(--yellow);">★</span>
+      <strong>{{ profile_user.average_rating }}</strong>
+      <span class="text-muted">({{ profile_user.review_count }} reviews)</span>
+    </div>
+    {% if profile_user.is_available_as_buddy %}
+    <span class="profile-tag available">Available as Buddy ✓</span>
+    {% else %}
+    <span class="profile-tag">Not currently available</span>
+    {% endif %}
+  </div>
+
+  <div class="profile-section">
+    <h4>About</h4>
+    <div class="review-card">
+      {% if profile_user.program %}
+      <p class="text-muted" style="margin-bottom:6px;">📚 {{ profile_user.program }}</p>
+      {% endif %}
+      {% if profile_user.year_of_study %}
+      <p class="text-muted" style="margin-bottom:6px;">📅 {{ profile_user.get_year_of_study_display }}</p>
+      {% endif %}
+      {% if profile_user.age %}
+      <p class="text-muted" style="margin-bottom:6px;">👤 Age {{ profile_user.age }}</p>
+      {% endif %}
+      {% if profile_user.bio %}
+      <p style="font-size:14px;color:var(--text-dark);margin-top:8px;">{{ profile_user.bio }}</p>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if reviews %}
+  <div class="profile-section">
+    <h4>Recent Reviews</h4>
+    {% for review in reviews %}
+    <div class="review-card">
+      <div class="reviewer" style="display:flex;align-items:center;justify-content:space-between;">
+        <span>{{ review.reviewer.full_name }}</span>
+        <span style="color:var(--yellow);">
+          {% for i in "12345" %}{% if forloop.counter <= review.overall_rating %}★{% else %}☆{% endif %}{% endfor %}
+        </span>
+      </div>
+      {% if review.written_review %}
+      <p class="review-text">"{{ review.written_review }}"</p>
+      {% endif %}
+      <p class="text-muted" style="margin-top:6px;">{{ review.created_at|date:"M j, Y" }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+</div>
+{% endblock %}

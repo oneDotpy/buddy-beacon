@@ -1,0 +1,78 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up — Buddy Beacon{% endblock %}
+{% block content %}
+<div class="auth-page">
+
+  <div class="auth-illustration">
+    <div style="width:100%;display:flex;align-items:center;margin-bottom:16px;">
+      <a href="{% url 'accounts:landing' %}" class="back-btn back-btn-yellow">&#8249;</a>
+    </div>
+
+    <div class="illus-circle">🤝</div>
+
+    <div class="auth-title">
+      <h2>LET'S GET PROTECTED</h2>
+      <p>SIGN UP</p>
+    </div>
+
+    <div class="auth-fields" style="width:100%;">
+      {% if form.non_field_errors %}
+      <ul class="error-list">
+        {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+
+      <form method="post" id="signup-form">
+        {% csrf_token %}
+
+        <div style="display:flex;gap:10px;">
+          <div class="input-wrapper" style="flex:1;">
+            {{ form.first_name }}
+            {% if form.first_name.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 12px;">{{ form.first_name.errors.0 }}</div>{% endif %}
+          </div>
+          <div class="input-wrapper" style="flex:1;">
+            {{ form.last_name }}
+            {% if form.last_name.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 12px;">{{ form.last_name.errors.0 }}</div>{% endif %}
+          </div>
+        </div>
+
+        <div class="input-wrapper">
+          <span class="input-icon">👤</span>
+          {{ form.email }}
+          {% if form.email.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 16px;">{{ form.email.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="input-wrapper" style="position:relative;">
+          <span class="input-icon">🔒</span>
+          {{ form.password1 }}
+          <span class="input-icon-right" onclick="togglePassword(this)">👁</span>
+          {% if form.password1.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 16px;">{{ form.password1.errors.0 }}</div>{% endif %}
+        </div>
+
+        <div class="input-wrapper" style="position:relative;">
+          <span class="input-icon">🔒</span>
+          {{ form.password2 }}
+          <span class="input-icon-right" onclick="togglePassword(this)">👁</span>
+          {% if form.password2.errors %}<div style="color:#E53E3E;font-size:12px;padding:4px 16px;">{{ form.password2.errors.0 }}</div>{% endif %}
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="auth-bottom">
+    <button form="signup-form" type="submit" class="btn btn-yellow">SIGN UP</button>
+    <p class="link-text">Already have an account? <a href="{% url 'accounts:login' %}">Login</a></p>
+  </div>
+
+</div>
+{% endblock %}
+{% block extra_js %}
+<script>
+function togglePassword(el) {
+  const input = el.previousElementSibling;
+  if (!input) return;
+  input.type = input.type === 'password' ? 'text' : 'password';
+  el.textContent = input.type === 'password' ? '👁' : '🙈';
+}
+</script>
+{% endblock %}

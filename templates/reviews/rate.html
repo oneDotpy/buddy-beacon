@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+{% block title %}Rate {{ other_user.full_name }} — Buddy Beacon{% endblock %}
+{% block content %}
+
+<div style="background:var(--light-bg);min-height:100vh;padding-bottom:120px;">
+
+  <div class="rate-page">
+    <div class="rate-header">
+      <div class="buddy-avatar" style="width:56px;height:56px;font-size:24px;">
+        {% if other_user.profile_picture %}
+        <img src="{{ other_user.profile_picture.url }}" alt="">
+        {% else %}👤{% endif %}
+      </div>
+      <div>
+        <p>Rate your experience with</p>
+        <h3>{{ other_user.full_name }}</h3>
+      </div>
+    </div>
+
+    <form method="post" id="rate-form">
+      {% csrf_token %}
+
+      <!-- Overall -->
+      <div class="rating-row">
+        <label>Overall</label>
+        <div class="stars" id="stars-overall">
+          {% for i in "54321" %}
+          <input type="radio" name="overall_rating" id="overall_{{ i }}" value="{{ i }}" {% if i == "5" %}checked{% endif %}>
+          <label for="overall_{{ i }}">★</label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Friendliness -->
+      <div class="rating-row">
+        <label>Friendliness</label>
+        <div class="stars" id="stars-friendly">
+          {% for i in "54321" %}
+          <input type="radio" name="friendliness_rating" id="friendly_{{ i }}" value="{{ i }}" {% if i == "4" %}checked{% endif %}>
+          <label for="friendly_{{ i }}">★</label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <!-- Helpfulness -->
+      <div class="rating-row">
+        <label>Helpfulness</label>
+        <div class="stars" id="stars-helpful">
+          {% for i in "54321" %}
+          <input type="radio" name="helpfulness_rating" id="helpful_{{ i }}" value="{{ i }}" {% if i == "4" %}checked{% endif %}>
+          <label for="helpful_{{ i }}">★</label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <hr class="divider" style="margin:20px 0;">
+
+      <textarea name="written_review" class="review-textarea"
+                placeholder="Write a review…"></textarea>
+
+    </form>
+  </div>
+
+  <div class="rate-bottom">
+    <button form="rate-form" type="submit" class="btn btn-yellow">Submit</button>
+  </div>
+
+</div>
+{% endblock %}
